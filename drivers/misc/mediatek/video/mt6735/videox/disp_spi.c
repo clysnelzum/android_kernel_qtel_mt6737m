@@ -183,11 +183,13 @@ static int disp_update_kthread(void *data)
 		for (i = 0; i < total_pixels; i++) {
 			u16 v = pix[i];
 
-			/* RGB565 -> byte-swapped BGR565 for GC9307 SPI */
-			pix[i] = ((v & 0x00E0) << 8) |
-				 ((v & 0xF800) >> 3) |
-				 ((v & 0x001F) << 3) |
-				 ((v & 0x0700) >> 8);
+			/*
+			 * WDMA0 captures eRGB565 (R[15:11] G[10:5] B[4:0] LE).
+			 * GC9307 over SPI0 (tx_endian=SPI_LENDIAN) expects big-endian
+			 * RGB565 bytes (byte0 = R[4:0]|G[5:3], byte1 = G[2:0]|B[4:0]),
+			 * which is a pure 16-bit byte swap (matching stock eBGR565 + R/B+byte swap).
+			 */
+			pix[i] = (u16)((v >> 8) | (v << 8));
 		}
 
 		if (g_disp_spi_conf_ptr)
