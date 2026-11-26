@@ -30,3 +30,15 @@ config BACKLIGHT_SUPPORT_LM3697
 	  Set y to support.
 	  Set n to disable.
 	  Charge pump driver for external backlight.
+
+config BACKLIGHT_AW9364
+	bool "AW9364 1-wire Backlight Support"
+	default n
+	help
+	  Enable AW9364 1-wire pulse-control LCD backlight driver.
+
+config KEYBOARD_LEDS_LIGHT
+	bool "Keyboard Backlight GPIO Pinctrl Support"
+	default n
+	help
+	  Enable GPIO-controlled keyboard backlight LED driver.

@@ -18,11 +18,16 @@ obj-$(CONFIG_MTK_FB) += mtkfb_console.o        \
 			compat_mtk_disp_mgr.o     \
 			mtkfb_fence.o
 
+obj-$(CONFIG_MTK_DISP_SPI) += disp_spi.o
+
+ccflags-$(CONFIG_MTK_DISP_SPI) += -I$(srctree)/drivers/spi/mediatek/$(MTK_PLATFORM)
+
 #ifneq ($(CONFIG_MTK_FB), y) # already in video/common/
 #obj-y += mtkfb_dummy.o
 #endif
 
-ccflags-y +=	-I$(srctree)/drivers/misc/mediatek/video/include/                     \
+ccflags-y +=	-I$(srctree)/drivers/misc/mediatek/include/mt-plat/                  \
+		-I$(srctree)/drivers/misc/mediatek/video/include/                     \
 		-I$(srctree)/drivers/misc/mediatek/video/common/                      \
 		-I$(srctree)/drivers/misc/mediatek/video/common/rdma10/               \
 		-I$(srctree)/drivers/misc/mediatek/video/common/wdma10/               \

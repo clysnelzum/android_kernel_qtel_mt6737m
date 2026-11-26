@@ -35,7 +35,7 @@
 /**
  * Enable capture framebuffer
  */
-//#define MTK_CAPTURE_SUPPORT
+#define MTK_CAPTURE_SUPPORT
 
 /**
  * SODI enable.

@@ -46,7 +46,9 @@
 #include <linux/wakelock.h>
 #endif
 #include "focaltech_core.h"
+#if FTS_PSENSOR_EN
 #include <alsps.h>
+#endif
 #include <uapi/linux/sched/types.h>
 
 /*****************************************************************************
@@ -96,6 +98,7 @@ static void fts_release_all_finger(void);
 *****************************************************************************/
 static const struct i2c_device_id fts_tpd_id[] = {{FTS_DRIVER_NAME, 0}, {} };
 static const struct of_device_id fts_dt_match[] = {
+    {.compatible = "mediatek,cap_touch"},
     {.compatible = "mediatek,cap_touch_fts"},
     {},
 };

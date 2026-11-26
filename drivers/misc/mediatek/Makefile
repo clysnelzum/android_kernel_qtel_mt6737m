@@ -31,7 +31,9 @@ obj-$(CONFIG_MTK_MT6306_GPIO_SUPPORT) += gpio/
 obj-$(CONFIG_MTK_GPIO) += gpio/
 obj-$(CONFIG_MTK_DRAMC_LEGACY) += dramc/
 ifeq ($(subst ",,$(CONFIG_MTK_SENSOR_ARCHITECTURE)),1.0)
+ifneq ($(wildcard $(srctree)/drivers/misc/mediatek/sensors-1.0/Makefile),)
 obj-y += sensors-1.0/
+endif
 endif
 obj-$(CONFIG_MTK_DEVINFO_DRIVER) += devinfo/
 obj-$(CONFIG_MTK_DEVINFO_DRIVER_V2) += devinfo/

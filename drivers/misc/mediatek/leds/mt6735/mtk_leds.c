@@ -42,6 +42,13 @@
 #include "ddp_pwm.h"
 #include "mtkfb.h"
 
+#ifdef CONFIG_BACKLIGHT_AW9364
+extern int mt_brightness_set_aw9364(int level);
+#endif
+#ifdef CONFIG_KEYBOARD_LEDS_LIGHT
+extern void keyboard_leds_set(int level);
+#endif
+
 /* for LED&Backlight bringup, define the dummy API */
 #ifndef CONFIG_MTK_PMIC
 u16 pmic_set_register_value(u32 flagname, u32 val)
@@ -830,6 +837,18 @@ int mt_mt65xx_led_set_cust(struct cust_mt65xx_led *cust, int level)
 
 	case MT65XX_LED_MODE_GPIO:
 		LEDS_DEBUG("brightness_set_cust:go GPIO mode!!!!!\n");
+#ifdef CONFIG_BACKLIGHT_AW9364
+		if (strcmp(cust->name, "lcd-backlight") == 0) {
+			bl_brightness_hal = level;
+			return mt_brightness_set_aw9364(level);
+		}
+#endif
+#ifdef CONFIG_KEYBOARD_LEDS_LIGHT
+		if (strcmp(cust->name, "keyboard-backlight") == 0) {
+			keyboard_leds_set(level);
+			return 1;
+		}
+#endif
 		return ((cust_set_brightness) (cust->data)) (level);
 
 	case MT65XX_LED_MODE_PMIC:

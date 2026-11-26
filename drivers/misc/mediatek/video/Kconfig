@@ -20,6 +20,14 @@ config MTK_VIDEOX
 	  If you want to use Meditek display driver, please make sure it is Y in xxx_defconfig.mk.
 	  If unsure, set N.
 
+config MTK_DISP_SPI
+	bool "MediaTek SPI Display Framebuffer Bridge"
+	depends on MTK_FB && SPI
+	default n
+	help
+	  Enable SPI display framebuffer capture and DMA transfer bridge
+	  (used by gc9307_qvga_spi on Q-Tel Q1 / k37m_m01c).
+
 config MTK_LCM_PHYSICAL_ROTATION
 	string "define LCM PHYSICAL ROTATION"
 	help

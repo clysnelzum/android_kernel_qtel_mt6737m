@@ -32,6 +32,7 @@
 #include "flashlight-dt.h"
 
 #include <mt-plat/upmu_common.h>
+#include <mt-plat/mtk_boot_common.h>
 /* define device tree */
 /* TODO: modify temp device tree name */
 #ifndef FLMAIN_DTNAME
@@ -107,15 +108,18 @@ static int flmain_pinctrl_init(struct platform_device *pdev)
 	}
 
 	gpio_torch_high = pinctrl_lookup_state(flmain_pinctrl, FLMAIN_PINCTRL_STATE_GPIO_TORCH_HIGH);
-	if (IS_ERR(gpio_torch_high)) {
-		LOG_INFO("Failed to init (%s)\n", FLMAIN_PINCTRL_STATE_GPIO_TORCH_HIGH);
-		ret = PTR_ERR(gpio_torch_high);
-	}
+	if (IS_ERR(gpio_torch_high))
+		LOG_INFO("Optional pinctrl (%s) not present\n", FLMAIN_PINCTRL_STATE_GPIO_TORCH_HIGH);
 
 	gpio_torch_low = pinctrl_lookup_state(flmain_pinctrl, FLMAIN_PINCTRL_STATE_GPIO_TORCH_LOW);
-	if (IS_ERR(gpio_torch_low)) {
-		LOG_INFO("Failed to init (%s)\n", FLMAIN_PINCTRL_STATE_GPIO_TORCH_LOW);
-		ret = PTR_ERR(gpio_torch_low);
+	if (IS_ERR(gpio_torch_low))
+		LOG_INFO("Optional pinctrl (%s) not present\n", FLMAIN_PINCTRL_STATE_GPIO_TORCH_LOW);
+
+	if (!IS_ERR(flmain_pinctrl)) {
+		if (is_meta_mode() && !IS_ERR(flmain_gpio_high))
+			pinctrl_select_state(flmain_pinctrl, flmain_gpio_high);
+		else if (!IS_ERR(flmain_gpio_low))
+			pinctrl_select_state(flmain_pinctrl, flmain_gpio_low);
 	}
 
 	LOG_INFO("flmain pinctrl init end.\n");
@@ -172,11 +176,11 @@ static int flmain_enable(void)
 	printk("flmain_enable g_duty = %d\n",g_duty);
 	if (g_duty < 0)
 		g_duty = 0;
-	
-	if (g_duty > 1)
-		g_duty = 1;
-	
-	if (g_duty < 1) {
+
+	if (g_duty > 4)
+		g_duty = 4;
+
+	if (g_duty < 3) {
 		#ifndef CONFIG_MTK_ISINK_FLASHLIGHT
 		flmain_pinctrl_set(FLMAIN_PINCTRL_PIN_TORCH_GPIO, 0);
 		flmain_pinctrl_set(FLMAIN_PINCTRL_PIN_GPIO, 1);
@@ -483,6 +487,37 @@ err_node_put:
 	return -EINVAL;
 }
 
+static ssize_t maingpiovalue_show(struct device *dev,
+				  struct device_attribute *attr, char *buf)
+{
+	return 0;
+}
+
+static ssize_t maingpiovalue_store(struct device *dev,
+				   struct device_attribute *attr,
+				   const char *buf, size_t count)
+{
+	int val = 0;
+
+	if (sscanf(buf, "%d", &val) == 1 && val == 1)
+		flmain_enable();
+	else
+		flmain_disable();
+
+	return count;
+}
+
+static DEVICE_ATTR(maingpiovalue, 0644, maingpiovalue_show, maingpiovalue_store);
+
+static struct attribute *flmain_sysfs_attrs[] = {
+	&dev_attr_maingpiovalue.attr,
+	NULL,
+};
+
+static const struct attribute_group flmain_sysfs_group = {
+	.attrs = flmain_sysfs_attrs,
+};
+
 static int flmain_probe(struct platform_device *pdev)
 {
 	struct flmain_platform_data *pdata = dev_get_platdata(&pdev->dev);
@@ -538,6 +573,9 @@ static int flmain_probe(struct platform_device *pdev)
 			goto err;
 		}
 	}
+
+	if (sysfs_create_group(&pdev->dev.kobj, &flmain_sysfs_group))
+		LOG_INFO("Failed to create flmain sysfs group.\n");
 
 	LOG_INFO("Probe done.\n");
 

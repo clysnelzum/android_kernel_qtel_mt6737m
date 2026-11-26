@@ -2594,34 +2594,46 @@ static const char * const speaker_CSPeakDetecReset_function[] = { "Off", "On" };
 static int Audio_Speaker_Class_Set(struct snd_kcontrol *kcontrol,
 				   struct snd_ctl_elem_value *ucontrol)
 {
+#ifdef CONFIG_MTK_SPEAKER
 	mutex_lock(&Ana_Ctrl_Mutex);
 	Speaker_mode = ucontrol->value.integer.value[0];
 	mutex_unlock(&Ana_Ctrl_Mutex);
+#endif
 	return 0;
 }
 
 static int Audio_Speaker_Class_Get(struct snd_kcontrol *kcontrol,
 				   struct snd_ctl_elem_value *ucontrol)
 {
+#ifdef CONFIG_MTK_SPEAKER
 	ucontrol->value.integer.value[0] = Speaker_mode;
+#else
+	ucontrol->value.integer.value[0] = 0;
+#endif
 	return 0;
 }
 
 static int Audio_Speaker_Pga_Gain_Set(struct snd_kcontrol *kcontrol,
 				      struct snd_ctl_elem_value *ucontrol)
 {
+#ifdef CONFIG_MTK_SPEAKER
 	Speaker_pga_gain = ucontrol->value.integer.value[0];
 
 	pr_debug("%s Speaker_pga_gain= %d\n", __func__, Speaker_pga_gain);
 	Ana_Set_Reg(SPK_ANA_CON0, Speaker_pga_gain << 11, 0x7800);
+#endif
 	return 0;
 }
 
 static int Audio_Speaker_OcFlag_Get(struct snd_kcontrol *kcontrol,
 				    struct snd_ctl_elem_value *ucontrol)
 {
+#ifdef CONFIG_MTK_SPEAKER
 	mSpeaker_Ocflag = GetSpeakerOcFlag();
 	ucontrol->value.integer.value[0] = mSpeaker_Ocflag;
+#else
+	ucontrol->value.integer.value[0] = 0;
+#endif
 	return 0;
 }
 
@@ -2635,7 +2647,11 @@ static int Audio_Speaker_OcFlag_Set(struct snd_kcontrol *kcontrol,
 static int Audio_Speaker_Pga_Gain_Get(struct snd_kcontrol *kcontrol,
 				      struct snd_ctl_elem_value *ucontrol)
 {
+#ifdef CONFIG_MTK_SPEAKER
 	ucontrol->value.integer.value[0] = Speaker_pga_gain;
+#else
+	ucontrol->value.integer.value[0] = 0;
+#endif
 	return 0;
 }
 
@@ -4843,7 +4859,7 @@ static struct snd_soc_component_driver soc_mtk_codec = {
 
 static int mtk_mt6331_codec_dev_probe(struct platform_device *pdev)
 {
-	pdev->dev.coherent_dma_mask = DMA_BIT_MASK(64);
+	pdev->dev.coherent_dma_mask = DMA_BIT_MASK(32);
 
 	if (pdev->dev.dma_mask == NULL)
 		pdev->dev.dma_mask = &pdev->dev.coherent_dma_mask;

@@ -145,7 +145,7 @@ config MTK_SENSOR_ARCHITECTURE
 	  with mediatek sensor architecture.
 	  If unsure, set dummy.
 
-source "drivers/misc/mediatek/sensors-1.0/Kconfig"
+# source "drivers/misc/mediatek/sensors-1.0/Kconfig"
 endmenu # Sensors
 
 menu "Modem & Connectivity related configs"
@@ -172,6 +172,18 @@ menu "Other Peripherals"
 source "drivers/misc/mediatek/pwm/Kconfig"
 source "drivers/misc/mediatek/hardwareinfo/Kconfig"
 source "drivers/misc/mediatek/nfc/Kconfig"
+
+config TORCH_LIGHT
+	bool "Q-Tel Q1 Torch GPIO LED Support"
+	default n
+	help
+	  Enable GPIO-controlled torch LED driver (mediatek,torch).
+
+config MTK_FMIO
+	bool "Q-Tel Q1 FM Antenna Switch GPIO Driver"
+	default n
+	help
+	  Enable GPIO-controlled FM short-antenna switch driver (mediatek,gpiofm).
 
 endmenu # Peripheral
 

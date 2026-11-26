@@ -46,6 +46,11 @@
 #include "disp_recorder.h"
 #include "fbconfig_kdebug.h"
 #include "primary_display.h"
+#include "disp_spi.h"
+#include <mt-plat/mtk_boot_common.h>
+#ifdef CONFIG_BACKLIGHT_AW9364
+extern int mt_brightness_set_aw9364(int level);
+#endif
 #include "disp_helper.h"
 #include "disp_debug.h"
 #include "ddp_hal.h"
@@ -5693,6 +5698,14 @@ int primary_display_suspend(void)
 {
 	enum DISP_STATUS ret = DISP_STATUS_OK;
 
+#ifdef CONFIG_BACKLIGHT_AW9364
+	if (get_boot_mode() == KERNEL_POWER_OFF_CHARGING_BOOT ||
+	    get_boot_mode() == LOW_POWER_OFF_CHARGING_BOOT)
+		mt_brightness_set_aw9364(0);
+#endif
+#ifdef CONFIG_MTK_DISP_SPI
+	disp_trigger_suspend();
+#endif
 	DISPMSG("primary_display_suspend begin\n");
 	mmprofile_log_ex(ddp_mmp_get_events()->primary_suspend, MMPROFILE_FLAG_START, 0, 0);
 #ifdef DISP_SWITCH_DST_MODE
@@ -6503,6 +6516,10 @@ static int _primary_display_trigger(int blocking, void *callback, unsigned int u
 done:
 	if (lock)
 		_primary_path_unlock(__func__);
+#ifdef CONFIG_MTK_DISP_SPI
+	if (pgc->state == DISP_ALIVE)
+		disp_trigger_update();
+#endif
 	/* FIXME: find aee_kernel_Powerkey_is_press definitation */
 #ifndef DISP_NO_AEE
 	if ((primary_trigger_cnt > PRIMARY_DISPLAY_TRIGGER_CNT) && aee_kernel_Powerkey_is_press()) {

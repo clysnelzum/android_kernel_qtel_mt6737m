@@ -48,6 +48,9 @@ extern struct LCM_DRIVER fl7703n_qhd_dsi_vdo_ips_qunchen_lcm_drv;
 extern struct LCM_DRIVER ili9881d_hdplus_vdo_jingtai_lcm_drv;
 //====================== huazhuo custom end ===================
 struct LCM_DRIVER *lcm_driver_list[] = {
+#if defined(GC9307_QVGA_SPI)
+	&gc9307_qvga_spi_lcm_drv,
+#endif
 //====================== huazhuo custom start =================	
 #if defined(ILI9881D_HDPLUS_VDO_JINGTAI)
 	&ili9881d_hdplus_vdo_jingtai_lcm_drv,

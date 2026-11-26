@@ -92,7 +92,7 @@
 /*
  * choose your ic chip type of focaltech
  */
-#define FTS_CHIP_TYPE   _FT6336U //_FT8716
+#define FTS_CHIP_TYPE   _FT6436U // FT6426 / FT6436U (type 0x03, ID 0x6426)
 
 /******************* Enables *********************/
 /*********** 1 to enable, 0 to disable ***********/
@@ -109,7 +109,7 @@
  * Linux MultiTouch Protocol
  * 1: Protocol B(default), 0: Protocol A
  */
-#define FTS_MT_PROTOCOL_B_EN                    0
+#define FTS_MT_PROTOCOL_B_EN                    1
 
 /*
  * Report Pressure in multitouch
@@ -155,7 +155,7 @@
  * Proximity sensor
  * default: disable
  */
-#define FTS_PSENSOR_EN                          1
+#define FTS_PSENSOR_EN                          0
 
 
 //#define FTS_TPD_PROXIMITY						1

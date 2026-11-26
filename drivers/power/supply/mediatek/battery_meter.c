@@ -3400,16 +3400,14 @@ signed int battery_meter_get_battery_percentage(void)
 #if defined(SOC_BY_HW_FG)
 	if (g_auxadc_solution == 1)
 		return auxadc_algo_run();
-/*else {*/
-		fgauge_algo_run();
+	fgauge_algo_run();
 #if !defined(CUST_CAPACITY_OCV2CV_TRANSFORM)
-		return gFG_capacity_by_c;	/* hw fg, //return gfg_percent_check_point; // voltage mode */
+	return gFG_capacity_by_c;	/* hw fg, //return gfg_percent_check_point; // voltage mode */
 #else
-		/* We keep gFG_capacity_by_c as capacity before compensation */
-		/* Compensated capacity is returned for UI SOC tracking */
-		return 100 - battery_meter_trans_battery_percentage(100 - gFG_capacity_by_c);
+	/* We keep gFG_capacity_by_c as capacity before compensation */
+	/* Compensated capacity is returned for UI SOC tracking */
+	return 100 - battery_meter_trans_battery_percentage(100 - gFG_capacity_by_c);
 #endif
-	/*}*/
 #endif
 
 #if defined(SOC_BY_SW_FG)

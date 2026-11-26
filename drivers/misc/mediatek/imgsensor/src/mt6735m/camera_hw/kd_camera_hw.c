@@ -545,7 +545,7 @@ int kdCISModulePowerOn(enum CAMERA_DUAL_CAMERA_SENSOR_ENUM SensorIdx, char *curr
 		
 		mdelay(5);
 		
-		if(TRUE != _hwPowerOn(VCAMD, VOL_1200))   //VOL_1800
+		if(TRUE != _hwPowerOn(VCAMD, VOL_1500))   //VOL_1500 for Q-Tel Q1 SP2508
 		{
 			PK_DBG("[CAMERA SENSOR] Fail to enable digital power\n");
 
@@ -768,23 +768,18 @@ int kdCISModulePowerOn(enum CAMERA_DUAL_CAMERA_SENSOR_ENUM SensorIdx, char *curr
                 mtkcam_gpio_set(pinSetIdx, CAMRST, pinSet[pinSetIdx][IDX_PS_CMRST + IDX_PS_ON]);
     }
 	else if((currSensorName&& (0 == strcmp(SENSOR_DRVNAME_BF20A1MIPI_RAW, currSensorName)))) {
-		/* First Power Pin low and Reset Pin Low */
+		/* First Power Pin high (standby) */
 		if (GPIO_CAMERA_INVALID != pinSet[pinSetIdx][IDX_PS_CMPDN])
 			mtkcam_gpio_set(pinSetIdx, CAMPDN,pinSet[pinSetIdx][IDX_PS_CMPDN + IDX_PS_ON]);
 
-		if (GPIO_CAMERA_INVALID != pinSet[pinSetIdx][IDX_PS_CMRST])
-			mtkcam_gpio_set(pinSetIdx, CAMRST,pinSet[pinSetIdx][IDX_PS_CMRST + IDX_PS_ON]);
-
 		if(pinSetIdx == 0)
 		{
-			mtkcam_gpio_set(1, CAMPDN,pinSet[1][IDX_PS_CMPDN + IDX_PS_ON]);    
-			mtkcam_gpio_set(1, CAMRST,pinSet[1][IDX_PS_CMRST + IDX_PS_ON]);
+			mtkcam_gpio_set(1, CAMPDN,pinSet[1][IDX_PS_CMPDN + IDX_PS_ON]);
 		}
 		else
 		{
-			mtkcam_gpio_set(0, CAMPDN,pinSet[0][IDX_PS_CMPDN + IDX_PS_OFF]);    
-			mtkcam_gpio_set(0, CAMRST,pinSet[0][IDX_PS_CMRST + IDX_PS_OFF]);
-		}		
+			mtkcam_gpio_set(0, CAMPDN,pinSet[0][IDX_PS_CMPDN + IDX_PS_ON]);
+		}
 
 		/* VCAM_IO */
 		if (TRUE != _hwPowerOn(VCAMIO, VOL_1800)) {
@@ -806,25 +801,20 @@ int kdCISModulePowerOn(enum CAMERA_DUAL_CAMERA_SENSOR_ENUM SensorIdx, char *curr
 
 		mdelay(1);
 
-		if (TRUE != _hwPowerOn(VCAMD, VOL_1200)) {
+		if (TRUE != _hwPowerOn(VCAMD, VOL_1500)) {
 			PK_DBG
 				("[CAMERA SENSOR] Fail to enable digital power (VCAM_D),power id = %d\n",
 				 VCAMD);
 			goto _kdCISModulePowerOn_exit_;
 		}
 
-		mdelay(5);	
+		mdelay(1);
 
 		/* enable active sensor */
 		if (GPIO_CAMERA_INVALID != pinSet[pinSetIdx][IDX_PS_CMPDN])
 			mtkcam_gpio_set(pinSetIdx, CAMPDN,pinSet[pinSetIdx][IDX_PS_CMPDN + IDX_PS_OFF]);
 
-		mdelay(2);
-
-		if (GPIO_CAMERA_INVALID != pinSet[pinSetIdx][IDX_PS_CMRST])
-			mtkcam_gpio_set(pinSetIdx, CAMRST,pinSet[pinSetIdx][IDX_PS_CMRST + IDX_PS_OFF]);
-
-		mdelay(20);
+		mdelay(1);
 	}	
  else if((currSensorName&& (0 == strcmp(SENSOR_DRVNAME_GC02M1_MIPI_RAW, currSensorName)))) {
                 /* First Power Pin low and Reset Pin Low */

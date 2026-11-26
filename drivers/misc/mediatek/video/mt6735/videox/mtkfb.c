@@ -51,6 +51,7 @@
 #include "ddp_ovl.h"
 #include "disp_drv_platform.h"
 #include "primary_display.h"
+#include "disp_spi.h"
 #include "ddp_dump.h"
 #include "fbconfig_kdebug.h"
 #include "ddp_manager.h"
@@ -2675,6 +2676,9 @@ int __init mtkfb_init(void)
 		r = -ENODEV;
 		goto exit;
 	}
+#ifdef CONFIG_MTK_DISP_SPI
+	disp_drv_init();
+#endif
 #if 0
 #ifdef CONFIG_HAS_EARLYSUSPEND
 	register_early_suspend(&mtkfb_early_suspend_handler);
